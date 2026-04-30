@@ -120,12 +120,17 @@ cd C:\path\to\windows\scripts
 
 ## Customizing for Your App
 
-To test a specific application:
+To test Aurora Builder specifically:
 
-1. Copy `windows/scripts/run_tests.py` to `private/my_app_tests.py`
-2. Modify `APP_PATH` and `TEST_SEQUENCE` variables
-3. Run: `python private/my_app_tests.py`
-4. Or update `orchestrate.ps1` to call your custom script
+1. Copy `windows/scripts/run_tests.py` to `private/aurora_tests.py`
+2. Set the configuration:
+   ```python
+   APP_PATH = r"C:\Program Files\Aurora Builder\AuroraBuilder.exe"
+   APP_NAME = "Aurora Builder"
+   ```
+3. Customize `aurora_test_sequence()` with actual UI automation steps
+4. Run: `python private/aurora_tests.py`
+5. Or update `orchestrate.ps1` to call your custom script
 
 See `docs/07-private-addon.md` for private addon details.
 

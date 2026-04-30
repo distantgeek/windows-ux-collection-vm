@@ -139,7 +139,28 @@ This script:
 2. Reads `packages.config` and installs all packages
 3. Installs Python packages via pip
 4. Configures paths and environment variables
-5. Verifies all tools are working
+5. **Downloads and installs Aurora Builder (unattended MSI)**
+6. Verifies all tools are working
+
+### Aurora Builder Silent Install
+
+The `install_tools.ps1` script automatically calls `install_aurora.ps1` which:
+- Downloads `Aurora Setup.zip` from `https://aurorabuilder.com/downloads/Aurora%20Setup.zip`
+- Extracts the MSI installer
+- Runs `msiexec /quiet /norestart` for silent installation
+- Logs to `C:\ux_data\aurora_install.log`
+- Verifies installation by finding the executable
+
+### Manual Aurora Builder Install (if automatic fails)
+
+```powershell
+# Download manually
+Invoke-WebRequest -Uri "https://aurorabuilder.com/downloads/Aurora%20Setup.zip" -OutFile "C:\temp\AuroraSetup.zip"
+
+# Extract and install
+Expand-Archive -Path "C:\temp\AuroraSetup.zip" -DestinationPath "C:\temp\aurora"
+msiexec.exe /i "C:\temp\aurora\Aurora Setup.msi" /quiet /norestart /l*v "C:\ux_data\aurora_install.log"
+```
 
 ## Verification
 

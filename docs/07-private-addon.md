@@ -84,10 +84,21 @@ APP_NAME = "Aurora Builder"
 def aurora_test_sequence(app):
     """Custom test sequence for Aurora Builder"""
     main = app.window(title_re=".*Aurora Builder.*")
+    # Example: Click "New Project" button
+    # main.child_window(title="New Project", control_type="Button").click()
     # Add your click paths, input sequences here
-    main.child_window(title="New Project").click()
     # ... etc
 ```
+
+### 4. Aurora Builder Installer (Already in `private/`)
+
+The MSI installer is downloaded to `private/` during setup:
+```bash
+ls private/
+# Output: AuroraBuilder.msi  (extracted from Aurora Setup.zip)
+```
+
+The `install_aurora.ps1` script handles unattended installation automatically.
 ```
 
 ## Using Private Addon with Orchestration

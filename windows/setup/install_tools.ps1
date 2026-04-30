@@ -84,5 +84,19 @@ Write-Host "Python packages:" -ForegroundColor Gray
 pip list | Select-String "pywinauto|psutil|pillow"
 
 Write-Host ""
+Write-Host "========================================" -ForegroundColor Cyan
+Write-Host " Installing Aurora Builder " -ForegroundColor White
+Write-Host "========================================" -ForegroundColor Cyan
+
+# 6. Install Aurora Builder (unattended MSI)
+$auroraScript = "$PSScriptRoot\install_aurora.ps1"
+if (Test-Path $auroraScript) {
+    Write-Host "Running Aurora Builder installer..." -ForegroundColor Green
+    & $auroraScript
+} else {
+    Write-Host "Aurora Builder install script not found, skipping." -ForegroundColor Yellow
+}
+
+Write-Host ""
 Write-Host "Setup complete! Please restart PowerShell to refresh environment variables." -ForegroundColor Yellow
 Write-Host "Next step: Configure SSH keys for SCP to devbox (see docs/03-windows-setup.md)" -ForegroundColor Cyan

@@ -41,7 +41,7 @@ ssh root@$PROXMOX_HOST "qm start <VMID>"
 - [ ] User `kevbot` exists and can log in
 - [ ] Windows activated (Tiny11 may show "Windows 11 Pro" in Settings)
 
-## Phase 3: Chocolatey & Tools
+## Phase 3: Chocolatey & Tools + Aurora Builder
 
 Run setup script on Windows VM (via RDP PowerShell as Admin):
 
@@ -63,6 +63,7 @@ cd C:\setup
 - [ ] OBS installed: Check `C:\Program Files\obs-studio\`
 - [ ] Git installed: `git --version`
 - [ ] pywinauto installed: `pip show pywinauto`
+- [ ] **Aurora Builder installed**: Check `C:\Program Files\Aurora Builder\` or `C:\ux_data\aurora_install.log`
 
 ## Phase 4: SSH/SCP Setup
 
