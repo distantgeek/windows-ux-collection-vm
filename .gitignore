@@ -1,0 +1,35 @@
+# ISO files (Tiny11 is ~3-4GB)
+*.iso
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+venv/
+.env
+
+# Windows telemetry and recordings (generated at runtime)
+telemetry/
+recordings/
+*.json
+*.mp4
+*.avi
+
+# Private addon directory (Aurora Builder specific)
+private/
+
+# Chocolatey
+*.nupkg
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db

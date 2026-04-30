@@ -1,0 +1,80 @@
+---
+# Ansible playbook to provision Tiny11 VM on Proxmox
+# Usage: ansible-playbook create_tiny11_vm.yml -e "proxmox_host=192.168.x.x vm_name=windows-ux-collection-vm"
+- name: Provision Tiny11 Windows UX Collection VM
+  hosts: localhost
+  gather_facts: no
+  vars:
+    proxmox_host: "{{ lookup('env', 'PROXMOX_HOST') }}"
+    proxmox_user: "{{ lookup('env', 'PROXMOX_USER') }}"
+    proxmox_token_name: "{{ lookup('env', 'PROXMOX_TOKEN_NAME') }}"
+    proxmox_token_value: "{{ lookup('env', 'PROXMOX_TOKEN_VALUE') }}"
+    vm_name: "windows-ux-collection-vm"
+    vm_vmid: "{{ 200 + (ansible_date_time.epoch | int % 100) }}"  # Generate VMID 200-299
+    vm_memory: 4096
+    vm_cores: 2
+    vm_disk_size: 32
+    iso_storage: "local"
+    iso_file: "tiny11_25H2_x64_Pro.iso"
+    autounattend_path: "{{ playbook_dir }}/../files/autounattend.xml"
+
+  tasks:
+    - name: Verify Proxmox credentials
+      fail:
+        msg: "PROXMOX_HOST not set. Source ~/.config/proxmox/token"
+      when: proxmox_host == ""
+
+    - name: Check if ISO exists on Proxmox
+      uri:
+        url: "https://{{ proxmox_host }}:8006/api2/json/nodes/kevbot-pve/storage/{{ iso_storage }}/iso"
+        method: GET
+        headers:
+          Authorization: "PVEAPIToken={{ proxmox_user }}!{{ proxmox_token_name }}={{ proxmox_token_value }}"
+        validate_certs: no
+      register: iso_check
+      failed_when: false
+
+    - name: Create VM
+      community.proxmox.proxmox_vm:
+        api_host: "{{ proxmox_host }}"
+        api_user: "{{ proxmox_user }}"
+        api_token_id: "{{ proxmox_token_name }}"
+        api_token_secret: "{{ proxmox_token_value }}"
+        node: "kevbot-pve"
+        vmid: "{{ vm_vmid }}"
+        name: "{{ vm_name }}"
+        memory: "{{ vm_memory }}"
+        cores: "{{ vm_cores }}"
+        sockets: 1
+        ostype: "win11"
+        scsihw: "virtio-scsi-pci"
+        ide:
+          ide2: "{{ iso_storage }}:iso/{{ iso_file }},media=cdrom"
+        virtio:
+          virtio0: "local-lvm:{{ vm_disk_size }}"
+        net:
+          net0: "e1000,bridge=vmbr0"
+        boot: "order=ide2;virtio0"
+        onboot: yes
+        state: present
+      register: vm_create
+
+    - name: Display VM ID
+      debug:
+        msg: "VM created with ID: {{ vm_vmid }}. Autounattend.xml must be attached manually via: qm set {{ vm_vmid }} --args '-drive file=/path/to/autounattend.xml,format=raw,if=floppy'"
+
+    - name: Start VM
+      community.proxmox.proxmox_vm:
+        api_host: "{{ proxmox_host }}"
+        api_user: "{{ proxmox_user }}"
+        api_token_id: "{{ proxmox_token_name }}"
+        api_token_secret: "{{ proxmox_token_value }}"
+        node: "kevbot-pve"
+        vmid: "{{ vm_vmid }}"
+        state: started
+      when: vm_create.changed
+
+    - name: Wait for VM to start installation
+      pause:
+        seconds: 10
+        prompt: "VM started. Windows installation should begin. Check Proxmox GUI console. Press enter when install completes (5-10 min)."
